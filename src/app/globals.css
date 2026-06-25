@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 17%; /* #2B2B2B */
+    --foreground: 0 0% 95%; /* Light gray for text on dark background */
+
+    --card: 0 0% 17%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 0 0% 12%; /* Slightly darker popover */
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 207 70% 53%; /* Vivid Blue #3498db */
+    --primary-foreground: 0 0% 98%; /* White text on primary */
+
+    --secondary: 0 0% 25%; /* Darker gray for secondary elements */
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 0 0% 25%;
+    --muted-foreground: 0 0% 60%; /* Lighter muted text */
+
+    --accent: 145 63% 49%; /* Electric Green #2ecc71 */
+    --accent-foreground: 0 0% 10%; /* Dark text on accent for contrast */
+
+    --destructive: 0 72% 51%; /* A standard red for destructive actions */
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 25%;
+    --input: 0 0% 22%; /* Darker input background */
+    --ring: 145 63% 49%; /* Accent color for rings */
+
+    --chart-1: 207 70% 53%;
+    --chart-2: 145 63% 49%;
+    --chart-3: 43 74% 66%;
+    --chart-4: 27 87% 67%;
+    --chart-5: 197 37% 24%;
+
+    --radius: 0.5rem;
+
+    /* Sidebar colors (adjust if sidebar is used, keeping dark theme) */
+    --sidebar-background: 0 0% 12%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 207 70% 53%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 145 63% 49%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 145 63% 49%;
+  }
+
+  /* Removed .dark class as the base theme is dark */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Removed font-family: Arial, Helvetica, sans-serif; as it will be handled by Tailwind config */
+  }
+}
+
+/* Custom scrollbar styling for a more integrated feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--background) / 0.5);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--accent));
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--accent) / 0.8);
+}
