@@ -38,15 +38,7 @@ const ContentItem: React.FC<ContentItemProps> = ({ item, className, isActive }) 
   const [isCurrentlySpeaking, setIsCurrentlySpeaking] = useState(false);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-  if (!item.segments || item.segments.length === 0) {
-    return (
-      <div className={cn('relative h-screen w-screen flex flex-col items-center justify-center snap-start overflow-hidden bg-destructive text-destructive-foreground p-4', className)}>
-        Error: Content item has no segments.
-      </div>
-    );
-  }
-  
-  const currentSegment = item.segments[currentSegmentIndex];
+  const currentSegment = item.segments?.[currentSegmentIndex];
 
   useEffect(() => {
     setCurrentSegmentIndex(0);
@@ -64,7 +56,7 @@ const ContentItem: React.FC<ContentItemProps> = ({ item, className, isActive }) 
       utteranceRef.current = null;
     };
   
-    if (isActive && isTTSEnabledByUser && currentSegment.text && typeof window !== 'undefined' && window.speechSynthesis) {
+    if (isActive && isTTSEnabledByUser && currentSegment?.text && typeof window !== 'undefined' && window.speechSynthesis) {
       cleanupSpeech(); // Cancel any previous speech
   
       const newUtterance = new SpeechSynthesisUtterance(currentSegment.text);
@@ -88,7 +80,15 @@ const ContentItem: React.FC<ContentItemProps> = ({ item, className, isActive }) 
     }
   
     return cleanupSpeech; // Cleanup on unmount or when dependencies change
-  }, [isActive, isTTSEnabledByUser, currentSegment.text, item.id]); // item.id ensures reset if item prop changes
+  }, [isActive, isTTSEnabledByUser, currentSegment?.text, item.id]); // item.id ensures reset if item prop changes
+
+  if (!currentSegment) {
+    return (
+      <div className={cn('relative h-screen w-screen flex flex-col items-center justify-center snap-start overflow-hidden bg-destructive text-destructive-foreground p-4', className)}>
+        Error: Content item has no segments.
+      </div>
+    );
+  }
 
   const handleLike = () => {
     if (isLiked) {
@@ -143,10 +143,10 @@ const ContentItem: React.FC<ContentItemProps> = ({ item, className, isActive }) 
       {currentSegment.imageUrl && (
         <Image
           src={currentSegment.imageUrl}
-          alt={currentSegment.text.substring(0, 30) || 'Content image'}
-          layout="fill"
-          objectFit="cover"
-          className="z-0"
+          alt=""
+          fill
+          sizes="100vw"
+          className="z-0 object-cover"
           key={item.id + '-' + currentSegmentIndex}
           priority={isActive} // Prioritize loading image for active slide
           data-ai-hint="abstract background"
@@ -179,9 +179,16 @@ const ContentItem: React.FC<ContentItemProps> = ({ item, className, isActive }) 
             size="sm"
             className="text-primary-foreground"
           />
-          <div className="flex items-center space-x-1">
+          <div className="flex items-center">
             {item.segments.map((_, index) => (
-              <button key={index} onClick={() => stopSpeechAndChangeSegment(() => index)} className="p-0.5">
+              <button
+                key={index}
+                type="button"
+                onClick={() => stopSpeechAndChangeSegment(() => index)}
+                aria-label={`Go to segment ${index + 1} of ${item.segments.length}`}
+                aria-current={currentSegmentIndex === index ? 'true' : undefined}
+                className="flex h-6 w-6 items-center justify-center"
+              >
                 <Dot
                   className={cn(
                     'h-3 w-3',

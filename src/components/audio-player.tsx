@@ -21,11 +21,6 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ src, className }) => {
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
 
-  // If no src is provided, don't render the player
-  if (!src) {
-    return null;
-  }
-
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) {
@@ -57,6 +52,10 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ src, className }) => {
       audio.muted = isMuted;
     }
   }, [isMuted, audioRef]);
+
+  if (!src) {
+    return null;
+  }
 
 
   const togglePlayPause = () => {

@@ -10,19 +10,22 @@ interface AppHeaderProps {
 const AppHeader: React.FC<AppHeaderProps> = ({ className }) => {
   return (
     <header className={cn("fixed top-0 left-0 right-0 z-50 p-4 bg-background/70 backdrop-blur-md shadow-lg", className)}>
-      <div className="container mx-auto flex justify-between items-center">
+      <div className="container mx-auto flex flex-wrap justify-between items-center gap-2">
         <Link href="/" className="flex items-center space-x-2">
           <RadioTower className="h-8 w-8 text-primary drop-shadow-neon-primary" />
-          <h1 className="text-2xl font-bold text-primary-foreground font-headline">
+          <span className="text-2xl font-bold text-primary-foreground font-headline">
             Chroma<span className="text-primary">Scroll</span>
-          </h1>
+          </span>
         </Link>
-        <Link href="/create" passHref>
-          <Button variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90 drop-shadow-md hover:drop-shadow-lg transition-all">
+        <p className="rounded-full border border-border bg-background/80 px-3 py-1 text-xs text-foreground">
+          Demo: sample data, nothing is saved
+        </p>
+        <Button asChild variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90 drop-shadow-md hover:drop-shadow-lg transition-all">
+          <Link href="/create">
             <PlusCircle className="mr-2 h-5 w-5" />
             Create
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
     </header>
   );

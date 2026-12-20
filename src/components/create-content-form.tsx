@@ -55,7 +55,7 @@ export function CreateContentForm() {
     console.log(values);
     toast({
       title: "Content Submitted!",
-      description: "Your creation (with segments) is being processed. (Simulated)",
+      description: "This is a demo, so nothing was saved or published.",
     });
     // form.reset(); 
     // router.push('/'); 
