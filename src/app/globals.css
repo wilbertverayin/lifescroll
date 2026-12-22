@@ -4,79 +4,170 @@
 
 @layer base {
   :root {
-    --background: 0 0% 17%; /* #2B2B2B */
-    --foreground: 0 0% 95%; /* Light gray for text on dark background */
+    --on: #17130f;
 
-    --card: 0 0% 17%;
-    --card-foreground: 0 0% 95%;
+    --background: 225 65% 83%;
+    --foreground: 30 21% 7%;
+    --card: 225 65% 93%;
+    --card-foreground: 30 21% 7%;
+    --popover: 225 65% 93%;
+    --popover-foreground: 30 21% 7%;
+    --primary: 30 21% 7%;
+    --primary-foreground: 35 100% 97%;
+    --secondary: 225 55% 76%;
+    --secondary-foreground: 30 21% 7%;
+    --muted: 225 55% 76%;
+    --muted-foreground: 230 25% 25%;
+    --accent: 225 65% 93%;
+    --accent-foreground: 30 21% 7%;
+    --destructive: 350 60% 32%;
+    --destructive-foreground: 35 100% 97%;
+    --border: 230 25% 40%;
+    --input: 230 25% 30%;
+    --ring: 30 21% 7%;
+    --radius: 0px;
 
-    --popover: 0 0% 12%; /* Slightly darker popover */
-    --popover-foreground: 0 0% 95%;
+    --chart-1: 214 64% 34%;
+    --chart-2: 148 40% 30%;
+    --chart-3: 44 92% 56%;
+    --chart-4: 6 78% 69%;
+    --chart-5: 272 35% 35%;
 
-    --primary: 207 70% 53%; /* Vivid Blue #3498db */
-    --primary-foreground: 0 0% 98%; /* White text on primary */
-
-    --secondary: 0 0% 25%; /* Darker gray for secondary elements */
-    --secondary-foreground: 0 0% 95%;
-
-    --muted: 0 0% 25%;
-    --muted-foreground: 0 0% 60%; /* Lighter muted text */
-
-    --accent: 145 63% 49%; /* Electric Green #2ecc71 */
-    --accent-foreground: 0 0% 10%; /* Dark text on accent for contrast */
-
-    --destructive: 0 72% 51%; /* A standard red for destructive actions */
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 0 0% 25%;
-    --input: 0 0% 22%; /* Darker input background */
-    --ring: 145 63% 49%; /* Accent color for rings */
-
-    --chart-1: 207 70% 53%;
-    --chart-2: 145 63% 49%;
-    --chart-3: 43 74% 66%;
-    --chart-4: 27 87% 67%;
-    --chart-5: 197 37% 24%;
-
-    --radius: 0.5rem;
-
-    /* Sidebar colors (adjust if sidebar is used, keeping dark theme) */
-    --sidebar-background: 0 0% 12%;
-    --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 207 70% 53%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 145 63% 49%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 145 63% 49%;
+    --sidebar-background: 225 65% 93%;
+    --sidebar-foreground: 30 21% 7%;
+    --sidebar-primary: 30 21% 7%;
+    --sidebar-primary-foreground: 35 100% 97%;
+    --sidebar-accent: 225 65% 83%;
+    --sidebar-accent-foreground: 30 21% 7%;
+    --sidebar-border: 230 25% 40%;
+    --sidebar-ring: 30 21% 7%;
   }
 
-  /* Removed .dark class as the base theme is dark */
-}
-
-@layer base {
   * {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    /* Removed font-family: Arial, Helvetica, sans-serif; as it will be handled by Tailwind config */
+    @apply bg-background text-foreground text-lg;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
   }
 }
 
-/* Custom scrollbar styling for a more integrated feel */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: hsl(var(--background) / 0.5);
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--accent));
-  border-radius: 10px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--accent) / 0.8);
+@layer components {
+  .post {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 12px;
+    height: 100dvh;
+    padding: calc(76px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--outer);
+    color: var(--on);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .squares {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+    padding: 18% 8% 6%;
+    background: var(--middle);
+    color: var(--on);
+  }
+  .square-inner {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--inner);
+  }
+  .square-text {
+    padding: 20px;
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .square-text.large { font-size: 34px; }
+  .square-text.medium { font-size: 26px; line-height: 1.2; }
+  .square-text.small { font-size: 20px; line-height: 1.3; letter-spacing: 0; }
+
+  .post-controls {
+    display: grid;
+    gap: 4px;
+  }
+  .parts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+  }
+  .parts button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 2px solid currentColor;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+  .actions button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 48px;
+    min-height: 56px;
+    font-size: 16px;
+    white-space: nowrap;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .actions button:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  @media (min-width: 600px) and (min-height: 521px) {
+    .square-text { padding: 28px 32px; }
+    .square-text.large { font-size: 52px; line-height: 1.06; }
+    .square-text.medium { font-size: 36px; }
+  }
+
+  @media (min-width: 900px) {
+    .post {
+      grid-template: minmax(0, 1fr) / minmax(150px, 1fr) min(100dvh - 124px, 60vw) minmax(150px, 1fr);
+      gap: 40px;
+      padding: 84px 40px 40px;
+    }
+    .post > .squares { grid-column: 2; width: 100%; aspect-ratio: 1; align-self: end; }
+    .squares { padding: 20% 14% 8%; }
+    .square-text.large { font-size: clamp(34px, 3.6vw, 54px); }
+    .square-text.medium { font-size: 32px; }
+    .post-controls {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: end;
+      justify-items: start;
+      gap: 28px;
+    }
+    .parts { gap: 14px; justify-content: start; }
+    .actions { grid-template-columns: auto; }
+    .actions button { flex-direction: row; justify-content: start; gap: 12px; min-height: 48px; font-size: 18px; }
+  }
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    .post { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; padding: 68px 16px 10px; }
+    .squares { padding: 4% 6% 3%; }
+    .square-text.large { font-size: 26px; }
+    .post-controls { align-content: end; }
+    .actions { grid-template-columns: 1fr 1fr; }
+    .actions button { min-height: 48px; padding: 0 12px; }
+  }
 }

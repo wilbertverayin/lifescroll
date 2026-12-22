@@ -3,9 +3,9 @@ import ContentFeed from '@/components/content-feed';
 
 export default function HomePage() {
   return (
-    <main className="relative min-h-screen flex flex-col">
+    <main>
       <h1 className="sr-only">ChromaScroll demo feed</h1>
-      <AppHeader />
+      <AppHeader className="fixed inset-x-0 top-0 z-40" />
       <ContentFeed />
     </main>
   );

@@ -9,10 +9,8 @@
 
 ## Style Guidelines:
 
-- Primary color: Vivid blue (#3498db) for an energetic and engaging feel.
-- Background color: Dark gray (#2B2B2B) to make the content pop.
-- Accent color: Electric green (#2ecc71) for interactive elements.
-- Body and headline font: 'Poppins', sans-serif, for a modern and clean interface.
-- Use minimalist icons with a neon-like appearance for actions.
-- Full-screen image display with overlaid text and controls.
-- Smooth transitions between contents in the feed.
+- Every post is a colour study: three nested squares. The colour sets live in `src/lib/palettes.ts`.
+- Dark ink or light paper text, chosen per colour set for at least 4.5:1 contrast.
+- One typeface, Jost. Square corners, no shadows, no glow.
+- Buttons have a label or a clear name, and a 2px outline.
+- The header takes the ink colour of the post on screen.

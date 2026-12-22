@@ -1,14 +1,16 @@
-
+import type { Metadata } from 'next';
 import AppHeader from '@/components/app-header';
 import { CreateContentForm } from '@/components/create-content-form';
 
+export const metadata: Metadata = { title: 'Create a post, ChromaScroll' };
+
 export default function CreatePage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <AppHeader />
-      <main className="flex-grow flex flex-col items-center justify-start p-4 pt-24 w-full"> {/* Adjusted styling */}
+    <>
+      <AppHeader creating />
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 md:px-8">
         <CreateContentForm />
       </main>
-    </div>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 # lifescroll
 
-A demo of a full-screen, snap-scrolling feed of image, text and sound segments (branded ChromaScroll in the UI). All content is sample data and the create form saves nothing.
+A demo of a full-screen, snap-scrolling feed (branded ChromaScroll in the UI). Each post is a colour study of three nested squares; a part can also carry an image and a sound. All content is sample data (`src/lib/sample-posts.ts`) and the create form saves nothing.
 
 ## Run locally
 

@@ -1,14 +1,13 @@
-
 'use client';
 
+import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -16,144 +15,128 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { UploadCloud, Music2, Type, PlusCircle, Trash2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from 'next/navigation';
-import { Separator } from '@/components/ui/separator';
+import { ColorSquares } from '@/components/color-squares';
+import { paletteFor, paletteStyle } from '@/lib/palettes';
+
+const MAX_TEXT = 500;
 
 const segmentSchema = z.object({
-  imageUrl: z.string().url({ message: 'Please enter a valid image URL.' }).min(1, {message: "Image URL is required."}),
-  audioUrl: z.string().url({ message: 'Please enter a valid audio URL.' }).optional().or(z.literal('')),
+  imageUrl: z.string().min(1, { message: 'Add a link to an image.' }).url({ message: 'This is not a full link. It should start with https://' }),
+  audioUrl: z.string().url({ message: 'This is not a full link. It should start with https://' }).optional().or(z.literal('')),
   text: z.string().min(5, {
-    message: 'Text must be at least 5 characters.',
-  }).max(500, {
-    message: 'Text must not exceed 500 characters.'
+    message: 'Write at least 5 characters.',
+  }).max(MAX_TEXT, {
+    message: `Keep it to ${MAX_TEXT} characters.`
   }),
 });
 
 const formSchema = z.object({
-  segments: z.array(segmentSchema).min(1, { message: 'At least one content segment is required.' }),
+  segments: z.array(segmentSchema).min(1, { message: 'A post needs at least one part.' }),
 });
+
+const emptyPart = { imageUrl: '', audioUrl: '', text: '' };
 
 export function CreateContentForm() {
   const { toast } = useToast();
-  const router = useRouter();
+  const [shown, setShown] = useState(0);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      segments: [{ imageUrl: '', audioUrl: '', text: '' }],
-    },
+    defaultValues: { segments: [emptyPart] },
   });
+  const { fields, append, remove } = useFieldArray({ control: form.control, name: "segments" });
+  const written = useWatch({ control: form.control, name: 'segments' });
+  const current = Math.min(shown, fields.length - 1);
+  const preview = written[current] ?? emptyPart;
 
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: "segments"
-  });
-
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+  function onSubmit() {
     toast({
-      title: "Content Submitted!",
-      description: "This is a demo, so nothing was saved or published.",
+      title: 'Your post is complete',
+      description: 'This is a demo, so it was not saved or published.',
     });
-    // form.reset(); 
-    // router.push('/'); 
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto p-4 md:p-6 space-y-6 bg-card text-card-foreground rounded-lg shadow-xl border border-border">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-headline text-primary flex items-center justify-center">
-          <UploadCloud className="mr-3 h-8 w-8 text-accent" />
-          Create New Content
-        </h1>
-        <p className="text-muted-foreground">
-          Share your masterpiece! Add one or more segments to your content.
-        </p>
-      </div>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          {fields.map((field, index) => (
-            <div key={field.id} className="space-y-6 p-4 border border-dashed border-border rounded-md relative">
-              <h2 className="text-xl font-semibold text-accent">Segment {index + 1}</h2>
-              <FormField
-                control={form.control}
-                name={`segments.${index}.imageUrl`}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center text-lg"><UploadCloud className="mr-2 h-5 w-5 text-accent" /> Image URL</FormLabel>
-                    <FormControl>
-                      <Input placeholder="https://example.com/your-image.png" {...field} className="bg-input text-foreground focus:ring-accent" />
-                    </FormControl>
-                    <FormDescription>Link to the image for this segment.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
+    <div className="grid gap-10 md:grid-cols-2 md:gap-16">
+      <div>
+        <h1 className="text-5xl font-semibold tracking-tight">Create a post</h1>
+        <p className="mt-2 max-w-prose">Each part is one image with words over colour. Nothing you write here is saved or published.</p>
+
+        <Form {...form}>
+          <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="mt-8 space-y-10">
+            {fields.map((part, index) => (
+              <fieldset key={part.id} className="space-y-5" onFocus={() => setShown(index)}>
+                <legend className="sr-only">Part {index + 1}</legend>
+                {fields.length > 1 && (
+                  <div className="flex items-center justify-between border-t-2 border-foreground pt-3">
+                    <h2 className="text-2xl font-semibold">Part {index + 1}</h2>
+                    <Button type="button" variant="outline" size="sm" onClick={() => remove(index)}>Remove part {index + 1}</Button>
+                  </div>
                 )}
-              />
-              <FormField
-                control={form.control}
-                name={`segments.${index}.audioUrl`}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center text-lg"><Music2 className="mr-2 h-5 w-5 text-accent" /> Background Music URL (Optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="https://example.com/your-music.mp3" {...field} className="bg-input text-foreground focus:ring-accent" />
-                    </FormControl>
-                    <FormDescription>Link to background music for this segment.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name={`segments.${index}.text`}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="flex items-center text-lg"><Type className="mr-2 h-5 w-5 text-accent" /> Text for Segment</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Craft a captivating message for this segment..."
-                        className="resize-none bg-input text-foreground focus:ring-accent min-h-[100px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormDescription>This text will be displayed for this segment.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {fields.length > 1 && (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => remove(index)}
-                  className="absolute top-2 right-2"
-                >
-                  <Trash2 className="mr-1 h-4 w-4" /> Remove Segment
-                </Button>
-              )}
+                <FormField
+                  control={form.control}
+                  name={`segments.${index}.text`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="flex justify-between gap-4">
+                        <span>Words</span>
+                        <span className="font-normal">{field.value.length} of {MAX_TEXT}</span>
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea rows={4} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`segments.${index}.imageUrl`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Link to an image</FormLabel>
+                      <FormControl>
+                        <Input type="url" inputMode="url" placeholder="https://" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`segments.${index}.audioUrl`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Link to background music (optional)</FormLabel>
+                      <FormControl>
+                        <Input type="url" inputMode="url" placeholder="https://" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </fieldset>
+            ))}
+
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit">Check my post</Button>
+              <Button type="button" variant="outline" onClick={() => { append(emptyPart); setShown(fields.length); }}>Add another part</Button>
             </div>
-          ))}
-          
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => append({ imageUrl: '', audioUrl: '', text: '' })}
-            className="w-full border-accent text-accent hover:bg-accent/10 hover:text-accent"
-          >
-            <PlusCircle className="mr-2 h-5 w-5" /> Add Another Segment
-          </Button>
+          </form>
+        </Form>
+      </div>
 
-          <Separator className="my-6"/>
-
-          <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground text-lg py-6 drop-shadow-neon-primary transition-all">
-            <UploadCloud className="mr-2 h-5 w-5" />
-            Publish Content
-          </Button>
-        </form>
-      </Form>
+      <section aria-label="Preview" className="md:sticky md:top-6 md:self-start" style={paletteStyle(paletteFor(0, current % 2 === 1))}>
+        <div className="bg-[color:var(--outer)] p-[7%]">
+          <ColorSquares
+            className="aspect-square"
+            text={preview.text || 'Your words show up here as you type.'}
+            imageUrl={segmentSchema.shape.imageUrl.safeParse(preview.imageUrl).success ? preview.imageUrl : undefined}
+          />
+        </div>
+        <p className="mt-3 text-base">Preview{fields.length > 1 ? ` of part ${current + 1}` : ''}</p>
+      </section>
     </div>
   );
 }

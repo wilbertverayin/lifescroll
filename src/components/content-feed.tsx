@@ -1,195 +1,84 @@
-
 'use client';
 
 import type React from 'react';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import Link from 'next/link';
 import type { ContentItemData } from '@/lib/types';
+import { paletteFor, paletteStyle } from '@/lib/palettes';
+import { samplePosts } from '@/lib/sample-posts';
+import { ColorSquares } from '@/components/color-squares';
+import { Button } from '@/components/ui/button';
 import ContentItem from './content-item';
-import { Loader2 } from 'lucide-react';
 
-const initialMockData: ContentItemData[] = [
-  {
-    id: '1',
-    segments: [
-      {
-        imageUrl: 'https://placehold.co/1920x1080.png',
-        text: 'Vibrant hues dance in the digital ether. Welcome to ChromaScroll! (Part 1)',
-        audioUrl: undefined,
-      },
-      {
-        imageUrl: 'https://placehold.co/1920x1080.png',
-        text: 'This is the second part of the first amazing content. (Part 2)',
-        audioUrl: undefined,
-      }
-    ],
-    user: { name: 'User One', avatarUrl: 'https://placehold.co/40x40.png' },
-    likes: 120,
-    shares: 15,
-  },
-  {
-    id: '2',
-    segments: [
-      {
-        imageUrl: 'https://placehold.co/1920x1080.png',
-        text: 'Explore endless creativity, one scroll at a time. Single segment item.',
-        audioUrl: undefined,
-      }
-    ],
-    user: { name: 'User Two', avatarUrl: 'https://placehold.co/40x40.png' },
-    likes: 256,
-    shares: 32,
-  },
-  {
-    id: '3',
-    segments: [
-      {
-        imageUrl: 'https://placehold.co/1920x1080.png',
-        text: 'Let the rhythm guide your journey through colors and sounds. (Segment 1)',
-        audioUrl: undefined,
-      },
-      {
-        imageUrl: 'https://placehold.co/1920x1080.png',
-        text: 'And continue the journey with more vibrant sounds. (Segment 2)',
-        audioUrl: undefined,
-      }
-    ],
-    user: { name: 'Audio Fan', avatarUrl: 'https://placehold.co/40x40.png' },
-    likes: 98,
-    shares: 5,
-  },
-];
+const FIRST_LOAD = 3;
+const NEXT_LOAD = 2;
 
-const MAX_MOCK_ITEMS = 11;
-
-const fetchMoreMockData = async (offset: number): Promise<ContentItemData[]> => {
-  return new Promise(resolve => {
-    setTimeout(() => {
-      const remaining = Math.max(0, MAX_MOCK_ITEMS - offset);
-      const newData: ContentItemData[] = Array.from({ length: Math.min(2, remaining) }).map((_, i) => {
-        const itemId = offset + i + 1;
-        const numSegments = Math.random() > 0.5 ? 2 : 1;
-        return {
-          id: `${itemId}`,
-          segments: Array.from({ length: numSegments }).map((__, segIdx) => ({
-            imageUrl: `https://placehold.co/1920x1080.png`,
-            text: `Dynamically loaded content item #${itemId}, segment ${segIdx+1}. Experience the flow!`,
-            audioUrl: undefined,
-          })),
-          user: { name: `User ${itemId}`, avatarUrl: `https://placehold.co/40x40.png` },
-          likes: Math.floor(Math.random() * 300),
-          shares: Math.floor(Math.random() * 50),
-        };
-      });
-      resolve(newData);
-    }, 1000);
+const fetchMoreSamplePosts = (offset: number): Promise<ContentItemData[]> =>
+  new Promise(resolve => {
+    setTimeout(() => resolve(samplePosts.slice(offset, offset + NEXT_LOAD)), 1000);
   });
-};
-
 
 const ContentFeed: React.FC = () => {
-  const [items, setItems] = useState<ContentItemData[]>(initialMockData);
+  const [items, setItems] = useState<ContentItemData[]>(samplePosts.slice(0, FIRST_LOAD));
   const [isLoading, setIsLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [activeItemId, setActiveItemId] = useState<string | null>(initialMockData[0]?.id ?? null);
-  const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  useEffect(() => {
-    itemRefs.current = itemRefs.current.slice(0, items.length);
-  }, [items.length]);
-
-  useEffect(() => {
-    if (items.length > 0 && activeItemId === null) {
-      setActiveItemId(items[0].id);
-    }
-  }, [items, activeItemId]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const feedRef = useRef<HTMLDivElement>(null);
 
   const loadMoreItems = useCallback(async () => {
     if (isLoading || !hasMore) return;
     setIsLoading(true);
-    const newItems = await fetchMoreMockData(items.length);
-    if (newItems.length === 0) {
-      setHasMore(false);
-    }
-    setItems(prevItems => [...prevItems, ...newItems]);
+    const newItems = await fetchMoreSamplePosts(items.length);
+    setItems(previous => [...previous, ...newItems]);
+    setHasMore(newItems.length === NEXT_LOAD);
     setIsLoading(false);
   }, [isLoading, hasMore, items.length]);
 
   useEffect(() => {
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      let currentActiveCandidate: string | null = null;
-      let maxRatio = 0;
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.find(entry => entry.isIntersecting);
+      if (visible) setActiveIndex(Number((visible.target as HTMLElement).dataset.index));
+    }, { root: feedRef.current, threshold: 0.6 });
+    feedRef.current?.querySelectorAll('[data-index]').forEach(post => observer.observe(post));
+    return () => observer.disconnect();
+  }, [items.length, isLoading, hasMore]);
 
-      entries.forEach(entry => {
-        const itemId = (entry.target as HTMLElement).dataset.itemId;
-        if (!itemId) return;
+  useEffect(() => {
+    if (activeIndex >= items.length - 1) void loadMoreItems();
+  }, [activeIndex, items.length, loadMoreItems]);
 
-        if (entry.isIntersecting) {
-          if (entry.intersectionRatio > maxRatio && entry.intersectionRatio >= 0.70) {
-            maxRatio = entry.intersectionRatio;
-            currentActiveCandidate = itemId;
-          }
-        }
-      });
-      
-      if (currentActiveCandidate && currentActiveCandidate !== activeItemId) {
-        setActiveItemId(currentActiveCandidate);
-      }
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--on', paletteFor(activeIndex).ink);
+    return () => { root.style.removeProperty('--on'); };
+  }, [activeIndex]);
 
-      const lastItemEntry = entries.find(entry => entry.target === itemRefs.current[items.length - 1]);
-      if (lastItemEntry && lastItemEntry.isIntersecting && lastItemEntry.intersectionRatio > 0.1 && hasMore && !isLoading) {
-        loadMoreItems();
-      }
-    };
-
-    const observerOptions = {
-      threshold: [0, 0.1, 0.5, 0.70, 0.75, 1.0], // More thresholds for better ratio tracking
-      root: null, 
-    };
-
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
-
-    const currentItemRefs = itemRefs.current;
-    currentItemRefs.forEach(ref => {
-      if (ref) observer.observe(ref);
-    });
-
-    return () => {
-      currentItemRefs.forEach(ref => {
-        if (ref) observer.unobserve(ref);
-      });
-      observer.disconnect();
-    };
-  }, [items, hasMore, isLoading, loadMoreItems, activeItemId]);
-
+  const last = items.length;
 
   return (
-    <div className="h-screen w-screen overflow-y-auto snap-y snap-mandatory scroll-smooth">
+    <div
+      ref={feedRef}
+      tabIndex={0}
+      role="region"
+      aria-label="Posts"
+      className="h-dvh snap-y snap-mandatory overflow-y-auto overscroll-contain focus-visible:outline-offset-[-6px]"
+    >
       {items.map((item, index) => (
-        <div 
-          key={item.id} 
-          ref={el => { itemRefs.current[index] = el; }}
-          data-item-id={item.id}
-          className="content-item-wrapper h-screen w-screen snap-start"
-        >
-          <ContentItem item={item} isActive={item.id === activeItemId} />
-        </div>
+        <ContentItem key={item.id} item={item} index={index} isActive={index === activeIndex} />
       ))}
       {isLoading && (
-        <div className="h-screen w-screen flex items-center justify-center snap-start bg-background">
-          <Loader2 className="h-16 w-16 animate-spin text-accent" />
+        <div className="post" data-index={last} style={paletteStyle(paletteFor(last))} role="status">
+          <ColorSquares text="Loading more" />
         </div>
       )}
-      {!isLoading && !hasMore && items.length > 0 && (
-         <div className="h-screen w-screen flex flex-col items-center justify-center snap-start bg-background p-8 text-center">
-           <h2 className="text-2xl font-semibold text-accent mb-4">You&apos;ve reached the end!</h2>
-           <p className="text-foreground/80">No more content to load for now. Check back later or create your own!</p>
-         </div>
-      )}
-       {!isLoading && items.length === 0 && !hasMore && (
-        <div className="h-screen w-screen flex flex-col items-center justify-center snap-start bg-background p-8 text-center">
-          <h2 className="text-3xl font-bold text-primary mb-4">Welcome to ChromaScroll!</h2>
-          <p className="text-lg text-foreground/80 mb-6">It looks like there&apos;s no content here yet.</p>
-          <p className="text-md text-muted-foreground">Why not be the first to create something amazing?</p>
+      {!isLoading && !hasMore && (
+        <div className="post" data-index={last} style={paletteStyle(paletteFor(last))}>
+          <ColorSquares text="That is every colour for now.">
+            <div className="flex flex-wrap gap-3 px-5 pb-6 md:px-8">
+              <Button variant="outline" onClick={() => feedRef.current?.scrollTo({ top: 0 })}>Back to the first</Button>
+              <Button variant="outline" asChild><Link href="/create">Create your own</Link></Button>
+            </div>
+          </ColorSquares>
         </div>
       )}
     </div>
